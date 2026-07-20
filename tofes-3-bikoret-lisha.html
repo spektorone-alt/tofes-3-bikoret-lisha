@@ -161,10 +161,10 @@
       <button type="button" class="toggle-btn" id="okYes" onclick="setOk(true)">תקין</button>
       <button type="button" class="toggle-btn" id="okNo" onclick="setOk(false)">לא תקין</button>
     </div>
+    <label>שעה הפרשת חלה</label>
+    <input type="time" id="fChallahTime">
     <label>חתימה</label>
     <input type="text" id="fSignature" readonly>
-    <label>שעת הפרשת חלה</label>
-    <input type="time" id="fChallahTime">
     <button class="btn btn-accent" onclick="addItem()">+ הוסף שורה</button>
   </div>
 
@@ -256,7 +256,7 @@ function nextKneadNum(){
   return String(items.length + 1);
 }
 function nextBatchNum(){
-  return String(items.length + 1).padStart(6, '0');
+  return String(5000000 + items.length + 1);
 }
 
 function refreshAutoFields(){
@@ -357,8 +357,8 @@ async function saveAll(){
         "טמפ' בפועל": it.actualTemp,
         'משקל בצק': it.doughWeight,
         'תקין/לא תקין': it.ok,
-        'חתימה': it.signature,
-        'שעת הפרשת חלה': it.challahTime
+        'שעה הפרשת חלה': it.challahTime,
+        'חתימה': it.signature
       };
       await fetch(WEBHOOK_URL, {
         method: 'POST', mode: 'no-cors',
@@ -390,8 +390,8 @@ function exportExcel(){
     "טמפ' בפועל": it.actualTemp,
     'משקל בצק': it.doughWeight,
     'תקין/לא תקין': it.ok,
-    'חתימה': it.signature,
-    'שעת הפרשת חלה': it.challahTime
+    'שעה הפרשת חלה': it.challahTime,
+    'חתימה': it.signature
   }));
   const ws = XLSX.utils.json_to_sheet(rows);
   ws['!cols'] = [{wch:10},{wch:12},{wch:12},{wch:16},{wch:12},{wch:18},{wch:12},{wch:12},{wch:12},{wch:12},{wch:14}];
