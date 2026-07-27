@@ -171,7 +171,10 @@
   </div>
 
   <div class="card">
-    <h2>שורות שנוספו היום (<span id="itemCount">0</span>)</h2>
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <h2 style="border:none; padding:0; margin:0;">שורות שנוספו היום (<span id="itemCount">0</span>)</h2>
+      <button type="button" onclick="clearAllRecords()" style="background:none; border:none; color:var(--bad); font-size:.8rem; cursor:pointer; text-decoration:underline; padding:0;">נקה הכל</button>
+    </div>
     <div id="itemsList"><p style="color:#888; font-size:.85rem;">עדיין לא נוספו שורות.</p></div>
   </div>
 
@@ -179,7 +182,7 @@
 
 <div class="bottom-bar">
   <button class="btn btn-secondary" onclick="exportExcel()">ייצוא לאקסל</button>
-  <button class="btn btn-primary" onclick="saveAll()">שמור ושלח</button>
+  <button class="btn btn-primary" id="saveBtn" onclick="saveAll()">שמור ושלח</button>
 </div>
 <div class="container"><div class="status-msg" id="statusMsg"></div></div>
 
@@ -357,9 +360,14 @@ function renderItems(){
   `).join('');
 }
 
+let isSaving = false;
 async function saveAll(){
+  if(isSaving) return;
   const unsent = items.filter(it => !it.synced);
   if(unsent.length === 0){ showStatus('אין שורות חדשות לשמירה', false); return; }
+  isSaving = true;
+  const btn = document.getElementById('saveBtn');
+  if(btn){ btn.disabled = true; btn.textContent = 'שולח...'; }
   showStatus('שולח...', true);
   try{
     for(const it of unsent){
@@ -388,6 +396,18 @@ async function saveAll(){
   }catch(err){
     showStatus('שגיאה בשליחה: ' + err.message, false);
   }
+  isSaving = false;
+  if(btn){ btn.disabled = false; btn.textContent = 'שמור ושלח'; }
+}
+
+function clearAllRecords(){
+  if(items.length === 0){ showStatus('אין מה לנקות', false); return; }
+  const ok = confirm('פעולה זו תמחק את כל ' + items.length + ' השורות של היום. האם להמשיך?');
+  if(!ok) return;
+  items = [];
+  localStorage.removeItem(TODAY_KEY);
+  renderItems();
+  showStatus('כל השורות נמחקו', true);
 }
 
 function showStatus(msg, ok){
