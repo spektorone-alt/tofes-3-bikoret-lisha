@@ -358,10 +358,11 @@ function renderItems(){
 }
 
 async function saveAll(){
-  if(items.length === 0){ showStatus('אין שורות לשמירה', false); return; }
+  const unsent = items.filter(it => !it.synced);
+  if(unsent.length === 0){ showStatus('אין שורות חדשות לשמירה', false); return; }
   showStatus('שולח...', true);
   try{
-    for(const it of items){
+    for(const it of unsent){
       const payload = {
         'מספר לישה': it.kneadNum,
         'מוצר': it.product,
@@ -380,8 +381,10 @@ async function saveAll(){
         headers: {'Content-Type':'application/x-www-form-urlencoded'},
         body: 'formType=kneading&payload=' + encodeURIComponent(JSON.stringify(payload))
       });
+      it.synced = true;
     }
-    showStatus('נשמר בהצלחה (' + items.length + ' שורות)', true);
+    localStorage.setItem(TODAY_KEY, JSON.stringify(items));
+    showStatus('נשמר בהצלחה (' + unsent.length + ' שורות חדשות)', true);
   }catch(err){
     showStatus('שגיאה בשליחה: ' + err.message, false);
   }
