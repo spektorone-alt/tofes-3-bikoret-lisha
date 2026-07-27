@@ -257,13 +257,25 @@ function setOk(val){
 function nextKneadNum(){
   return String(items.length + 1);
 }
-function nextBatchNum(){
-  return String(5000000 + items.length + 1);
+
+let currentBatchNum = null;
+
+async function fetchNextBatchNum(){
+  document.getElementById('fBatchNum').value = 'טוען...';
+  try{
+    const res = await fetch(WEBHOOK_URL + '?formType=kneading&action=nextBatch');
+    const data = await res.json();
+    currentBatchNum = data.batchNum;
+    document.getElementById('fBatchNum').value = String(currentBatchNum);
+  }catch(err){
+    currentBatchNum = null;
+    document.getElementById('fBatchNum').value = 'שגיאה - רעננ/י';
+  }
 }
 
 function refreshAutoFields(){
   document.getElementById('fKneadNum').value = nextKneadNum();
-  document.getElementById('fBatchNum').value = nextBatchNum();
+  fetchNextBatchNum();
 }
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -281,10 +293,11 @@ function addItem(){
   if (!product){ showStatus('נא לבחור מוצר', false); return; }
   if (!kitBatch){ showStatus('נא למלא מספר אצווה קיט', false); return; }
   if (okState === null){ showStatus('נא לבחור תקין / לא תקין', false); return; }
+  if (currentBatchNum === null){ showStatus('ממתין למספר אצווה מהשרת, נסי שוב בעוד רגע', false); return; }
 
   const item = {
     kneadNum: nextKneadNum(),
-    batchNum: nextBatchNum(),
+    batchNum: currentBatchNum,
     product,
     kitBatch,
     kneadTime: document.getElementById('fKneadTime').value,
